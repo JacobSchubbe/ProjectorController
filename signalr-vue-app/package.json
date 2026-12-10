@@ -33,6 +33,9 @@
     "vite": "^6.0.7",
     "vue-loader": "^17.4.2"
   },
+  "overrides": {
+    "websocket-driver": "^0.8.2"
+  },
   "eslintConfig": {
     "root": true,
     "env": {
