@@ -5,6 +5,7 @@
       @click="onClick"
   >
     <img :src="icon" :alt="alt" class="media-icon" />
+    <span class="media-label">{{ alt }}</span>
   </button>
 </template>
 

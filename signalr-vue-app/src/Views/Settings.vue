@@ -1,6 +1,6 @@
 <template>
   <div class="settings-page">
-    <h1>Settings</h1>
+    <p class="settings-intro">Fine-tune your viewing experience.</p>
 
     <!-- Dropdown Example -->
     <div class="settings-item">
@@ -15,14 +15,14 @@
 
     <!-- Toggle Example -->
     <div class="settings-item">
-      <label for="dark-mode-toggle">Dark Mode:</label>
+      <label for="dark-mode-toggle">Dark mode</label>
       <Toggle
           id="dark-mode-toggle"
           v-model:isChecked="localIsDarkMode"
       />
     </div>
     <div class="settings-item">
-      <label for="dark-mode-toggle">Invert Touch Pad:</label>
+      <label for="touch-pad-inverted-toggle">Invert touch pad</label>
       <Toggle
           id="touch-pad-inverted-toggle"
           v-model:isChecked="localIsTouchPadInverted"

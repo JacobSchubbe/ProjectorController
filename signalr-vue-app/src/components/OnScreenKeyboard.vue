@@ -1,7 +1,7 @@
 <template>
   <div class="onscreen-keyboard">
     <!-- The button to launch the keyboard -->
-    <button @click="activateKeyboard" class="keyboard-button" :disabled="disable">
+    <button @click="activateKeyboard" class="keyboard-button" :disabled="disable" aria-label="Open keyboard">
       <img src="../../public/assets/keyboard-icon.png" alt="Keyboard Icon" class="keyboard-icon"/>
     </button>
 

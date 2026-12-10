@@ -1,19 +1,41 @@
 <template>
-  <div id="app-container">
+  <div id="app-container" :class="{ 'theme-dark': state.isDarkMode }">
+    <div class="app-shell">
+    <div class="masthead">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><span></span></div>
+        <div>
+          <div class="brand-name">PROJECTOR <span>CONTROL</span></div>
+          <div class="brand-caption">YOUR HOME CINEMA, CONNECTED</div>
+        </div>
+      </div>
+      <div class="connection-status" :class="{ connected: state.GUIConnected }">
+        <span class="status-dot"></span>
+        {{ state.GUIConnected ? 'Connected' : 'Connecting' }}
+      </div>
+    </div>
+
     <div class="header-container">
+      <div class="header-heading">
+        <span class="eyebrow">THE CONTROL ROOM</span>
+        <h1>Make yourself<br><em>comfortable.</em></h1>
+        <p>Everything you need for the big screen, in one place.</p>
+      </div>
+      <div class="header-controls">
       <Dropdown
           class="dropdown-container"
-          label="Select Input:"
+          label="INPUT SOURCE"
           v-model="state.selectedInput"
           :options="inputOptionsComputed"
           @change="handleDropdownChange"
       />
       <div class="toggles-container">
         <div class="toggle-container">
-          <label class="toggle-label">
+          <span class="toggle-label">
             VPN
-          </label>
+          </span>
           <ToggleSwitch
+              aria-label="VPN"
               :isChecked="state.VPNConnected === projectorConstants.ToggleStatusGui.On"
               :disabled="state.VPNConnected === projectorConstants.ToggleStatusGui.Pending || buttonDisabledWhenPoweredOffOrNotConnectedToAndroidTV"
               @update:isChecked="handleVPNToggle"
@@ -25,10 +47,11 @@
           />
         </div>
         <div class="toggle-container">
-          <label class="toggle-label">
+          <span class="toggle-label">
             Power
-          </label>
+          </span>
           <ToggleSwitch
+              aria-label="Projector power"
               :isChecked="state.ProjectorPoweredOn === projectorConstants.ToggleStatusGui.On"
               :disabled="state.ProjectorPoweredOn === projectorConstants.ToggleStatusGui.Pending"
               @update:isChecked="handlePowerToggle"
@@ -39,11 +62,48 @@
               }"
           />
         </div>        
+        </div>
       </div>
     </div>
     
+    <!-- Tab Navigation Section -->
+    <div class="tab-container">
+      <div class="volume-row">
+        <div class="volume-heading">
+          <span class="eyebrow">SOUND</span>
+          <span>Volume</span>
+        </div>
+        <VolumeSlider 
+          v-model="state.targetVolume"
+          :isDisabled="buttonDisabledWhenPoweredOff"
+          :onVolumeChange="handleVolumeChange"
+        />
+      </div>
+      <div class="tab-row">
+        <button
+            v-for="tab in filteredTabs"
+            :key="tab.value"
+            :class="['tab-button', { active: state.selectedTab === tab.value }]"
+            @click="state.selectedTab = tab.value"
+            :aria-current="state.selectedTab === tab.value ? 'page' : undefined"
+        >
+          <span class="tab-index">0{{ tabs.indexOf(tab) + 1 }}</span>
+          <span>{{ tab.label }}</span>
+          <span class="tab-arrow" aria-hidden="true">↗</span>
+        </button>
+      </div>
+    </div>
+
     <!-- Tab Content Section -->
-    <div class="content-container">
+    <div class="content-container" :class="{ 'tv-commands-content': state.selectedTab === 'tv' }">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">YOUR REMOTE</span>
+          <h2>{{ activeTabTitle }}</h2>
+        </div>
+        <span class="section-number">0{{ activeTabNumber }} / 04</span>
+      </div>
+      <div class="view-container">
       <AndroidTVButtons
           v-if="state.selectedTab === 'adb'"
           v-model:isTouchPadInverted="state.isTouchPadInverted"
@@ -69,30 +129,11 @@
           :buttonDisabled="buttonDisabledWhenPoweredOff"
           :SignalRInstance="SignalRInstance"
       />
-    </div>
-
-    <!-- Tab Navigation Section -->
-    <div class="tab-container">
-      <div class="volume-row">
-        <VolumeSlider 
-          v-model="state.targetVolume"
-          :isDisabled="buttonDisabledWhenPoweredOff"
-          :onVolumeChange="handleVolumeChange"
-        />
-      </div>
-      <div class="tab-row">
-        <button
-            v-for="tab in filteredTabs"
-            :key="tab.value"
-            :class="[(tab.class ? tab.class : 'tab-button'), { active: state.selectedTab === tab.value }]"            
-            @click="state.selectedTab = tab.value"
-        >
-          <img v-if="tab.icon" :src="tab.icon" :alt="tab.label" class="tab-icon" />
-          <span>{{ tab.label }}</span>
-        </button>
       </div>
     </div>
 
+    <div class="footer-note"><span>DESIGNED FOR THE BIG PICTURE</span><span>HOME CINEMA / REMOTE 01</span></div>
+    </div>
   </div>
 </template>
 
@@ -114,6 +155,21 @@ import Cookies from 'js-cookie';
 
 const filteredTabs = computed(() => {
   return tabs.value.filter((tab) => !tab.hidden);
+});
+
+const activeTabNumber = computed(() => {
+  const index = tabs.value.findIndex((tab) => tab.value === state.selectedTab);
+  return index < 0 ? 1 : index + 1;
+});
+
+const activeTabTitle = computed(() => {
+  const titles: Record<string, string> = {
+    adb: "Smart TV remote",
+    apps: "Your apps",
+    tv: "TV commands",
+    settings: "Settings",
+  };
+  return titles[state.selectedTab] || "Smart TV remote";
 });
 
 const handleVolumeChange = (newVolume: number) => {
@@ -156,10 +212,10 @@ const inputOptionsComputed = computed(() => {
 });
 
 const tabs = ref([
-  { label: "SmartTV", value: "adb" },
+  { label: "Smart TV", value: "adb" },
   { label: "Apps", value: "apps" },
   { label: "TV Commands", value: "tv" },
-  { label: "", value: "settings", icon: "/assets/settings.png", class: "tab-button-with-icon", hidden: !buttonDisabledWhenPoweredOff }
+  { label: "Settings", value: "settings", hidden: !buttonDisabledWhenPoweredOff }
 ]);
 
 const availableApps = ref([

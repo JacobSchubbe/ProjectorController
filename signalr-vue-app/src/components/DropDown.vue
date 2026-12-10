@@ -1,11 +1,13 @@
 <template>
-  <div>
-    <label>{{ label }}</label>
-    <select v-model="selected" @change="onChange">
+  <div class="select-field">
+    <label>
+    <span>{{ label }}</span>
+    <select v-model="selected">
       <option v-for="option in options" :key="option.value" :value="option.value" :disabled="option.disabled">
         {{ option.label }}
       </option>
     </select>
+    </label>
   </div>
 </template>
 

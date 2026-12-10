@@ -16,6 +16,7 @@
         max="40"
         v-model="internalVolume"
         class="volume-slider"
+        aria-label="Volume"
         :disabled="isDisabled"
         @input="handleSliderChange"
     />

@@ -9,7 +9,13 @@
         @touchmove="handleTouchMove"
         @touchend="handleTouchEnd"
         @contextmenu.prevent>
+      <span class="pad-direction pad-up" aria-hidden="true">⌃</span>
+      <span class="pad-direction pad-left" aria-hidden="true">‹</span>
+      <span class="pad-center"><strong>OK</strong><small>TAP TO SELECT</small></span>
+      <span class="pad-direction pad-right" aria-hidden="true">›</span>
+      <span class="pad-direction pad-down" aria-hidden="true">⌄</span>
     </div>
+    <p class="pad-hint">SWIPE TO NAVIGATE <span>·</span> HOLD TO SELECT</p>
   </div>
 </template>
 

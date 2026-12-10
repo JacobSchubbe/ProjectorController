@@ -1,8 +1,10 @@
 <template>
-  <div class="toggle-switch">
+  <div class="toggle-switch" :class="$attrs.class">
     <label class="switch">
       <input
         type="checkbox"
+        :id="$attrs.id"
+        :aria-label="$attrs['aria-label']"
         :checked="isChecked"
         :disabled="disabled"
         @change="onToggle"
@@ -18,6 +20,7 @@ import { defineComponent } from "vue";
 
 export default defineComponent({
   name: "ToggleSwitch",
+  inheritAttrs: false,
   props: {
     isChecked: {
       type: Boolean,
